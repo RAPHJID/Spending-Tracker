@@ -510,3 +510,94 @@ export async function getDashboardSummary() {
     dailyAllowance,
   };
 }
+// ========================================
+// COMPLETE PAYDAY ALLOCATION
+// ========================================
+
+export async function createCompleteBudget({
+  salary,
+  startDate = getToday(),
+  nextPayday,
+  envelopes,
+}) {
+  const salaryAmount = toMinorUnits(salary);
+
+  if (salaryAmount <= 0) {
+    throw new Error("Salary must be greater than zero.");
+  }
+
+  if (!Array.isArray(envelopes) || envelopes.length === 0) {
+    throw new Error("Create at least one envelope.");
+  }
+
+  const totalAllocation = envelopes.reduce(
+    (total, envelope) =>
+      total + toMinorUnits(envelope.amount),
+    0
+  );
+
+  if (totalAllocation > salaryAmount) {
+    throw new Error(
+      "Total allocation cannot exceed your salary."
+    );
+  }
+
+  return db.transaction(
+    "rw",
+    db.budgetCycles,
+    db.envelopes,
+    db.transactions,
+    async () => {
+      const cycleId = await createBudgetCycle({
+        salary,
+        startDate,
+        nextPayday,
+      });
+
+      for (const envelope of envelopes) {
+        await createEnvelope({
+          cycleId,
+          name: envelope.name,
+          amount: envelope.amount,
+          type: envelope.type,
+          isProtected: envelope.isProtected,
+        });
+      }
+
+      return cycleId;
+    }
+  );
+}
+
+// ========================================
+// DELETE EXPENSE
+// ========================================
+
+export async function deleteExpense(transactionId) {
+  return db.transaction(
+    "rw",
+    db.transactions,
+    db.dailyCheckIns,
+    async () => {
+      const transaction =
+        await db.transactions.get(transactionId);
+
+      if (!transaction) {
+        throw new Error("Transaction not found.");
+      }
+
+      if (transaction.type !== "expense") {
+        throw new Error(
+          "Only expense transactions can be deleted."
+        );
+      }
+
+      await db.transactions.delete(transactionId);
+
+      // The affected day must be confirmed again.
+      await db.dailyCheckIns.delete(transaction.date);
+
+      return transaction;
+    }
+  );
+}
