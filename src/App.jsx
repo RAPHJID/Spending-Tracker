@@ -1,27 +1,67 @@
 import {
-  testFinance,
-  resetTestDatabase,
-}from "./services/testFinance";
-// } from "./services/testFinance";
+  HashRouter,
+  Routes,
+  Route,
+  Navigate,
+} from "react-router-dom";
+
+import Layout from "./components/Layout";
+
+import Dashboard from "./pages/Dashboard";
+import Payday from "./pages/Payday";
+import Envelopes from "./pages/Envelopes";
+import Calendar from "./pages/Calendar";
+import Transactions from "./pages/Transactions";
+import Settings from "./pages/Settings";
+import RecordExpense from "./pages/RecordExpense";
 
 function App() {
   return (
-    <main style={{ padding: "30px" }}>
-      <h1>Margin</h1>
+    <HashRouter>
+      <Routes>
+        <Route element={<Layout />}>
+          <Route
+            index
+            element={<Dashboard />}
+          />
 
-      <p>Financial Engine Testing</p>
+          <Route
+            path="payday"
+            element={<Payday />}
+          />
 
-      <button onClick={testFinance}>
-        Run Financial Test
-      </button>
+          <Route
+            path="envelopes"
+            element={<Envelopes />}
+          />
 
-      <button
-        onClick={resetTestDatabase}
-        style={{ marginLeft: "10px" }}
-      >
-        Reset Test Database
-      </button>
-    </main>
+          <Route
+            path="calendar"
+            element={<Calendar />}
+          />
+
+          <Route
+            path="transactions"
+            element={<Transactions />}
+          />
+
+          <Route
+            path="record"
+            element={<RecordExpense />}
+          />
+
+          <Route
+            path="settings"
+            element={<Settings />}
+          />
+
+          <Route
+            path="*"
+            element={<Navigate to="/" replace />}
+          />
+        </Route>
+      </Routes>
+    </HashRouter>
   );
 }
 
