@@ -601,3 +601,104 @@ export async function deleteExpense(transactionId) {
     }
   );
 }
+
+// ========================================
+// UPDATE EXPENSE
+// ========================================
+
+export async function updateExpense({
+  transactionId,
+  envelopeId,
+  amount,
+  description = "",
+  date = getToday(),
+  confirmProtected = false,
+}) {
+  const expenseAmount = toMinorUnits(amount);
+  const cleanDescription = description.trim();
+
+  if (expenseAmount <= 0) {
+    throw new Error("Expense must be greater than zero.");
+  }
+
+  if (!isValidDate(date) || date > getToday()) {
+    throw new Error("Invalid expense date.");
+  }
+
+  return db.transaction(
+    "rw",
+    db.transactions,
+    db.envelopes,
+    db.budgetCycles,
+    db.dailyCheckIns,
+    async () => {
+      const original = await db.transactions.get(transactionId);
+
+      if (!original || original.type !== "expense") {
+        throw new Error("Expense not found.");
+      }
+
+      const envelope = await db.envelopes.get(envelopeId);
+
+      if (!envelope) {
+        throw new Error("Envelope not found.");
+      }
+
+      if (envelope.cycleId !== original.cycleId) {
+        throw new Error(
+          "Cannot move an expense to another budget cycle."
+        );
+      }
+
+      const cycle = await db.budgetCycles.get(original.cycleId);
+
+      if (!cycle || cycle.status !== "active") {
+        throw new Error("This budget cycle is not active.");
+      }
+
+      if (date < cycle.startDate || date > cycle.endDate) {
+        throw new Error(
+          "Expense date must be within the budget cycle."
+        );
+      }
+
+      if (envelope.isProtected) {
+        if (!confirmProtected) {
+          throw new Error("Confirm the protected withdrawal.");
+        }
+
+        if (!cleanDescription) {
+          throw new Error("A withdrawal reason is required.");
+        }
+      }
+
+      let availableBalance =
+        await getEnvelopeBalance(envelopeId);
+
+      // Temporarily restore the original expense
+      // when calculating the updated balance.
+      if (original.envelopeId === envelopeId) {
+        availableBalance += original.amount;
+      }
+
+      await db.transactions.update(transactionId, {
+        envelopeId,
+        amount: expenseAmount,
+        description: cleanDescription,
+        date,
+        exceededBalance: expenseAmount > availableBalance,
+        protectedWithdrawal: envelope.isProtected,
+        updatedAt: getCurrentTimestamp(),
+      });
+
+      // Both affected days require confirmation again.
+      await db.dailyCheckIns.delete(original.date);
+
+      if (original.date !== date) {
+        await db.dailyCheckIns.delete(date);
+      }
+
+      return transactionId;
+    }
+  );
+}
