@@ -2465,3 +2465,92 @@ a:focus-visible {
     height: 38px;
   }
 }
+/* ========================================
+   PWA NOTIFICATIONS
+======================================== */
+
+.pwa-notification {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+
+  width: min(420px, calc(100% - 32px));
+
+  padding: 20px;
+
+  background: var(--espresso);
+  color: var(--cream);
+
+  border-radius: var(--radius-lg);
+
+  box-shadow: 0 12px 40px
+    rgba(57, 44, 37, 0.25);
+
+  z-index: 1100;
+}
+
+.pwa-notification-icon {
+  color: var(--lime);
+  flex-shrink: 0;
+}
+
+.pwa-notification-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.pwa-notification-content strong {
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.pwa-notification-content p {
+  color: #d4c5b4;
+  font-size: 12px;
+  line-height: 1.7;
+  margin-top: 6px;
+}
+
+.pwa-notification-content .btn {
+  margin-top: 14px;
+  font-size: 12px;
+}
+
+.pwa-dismiss {
+  background: transparent;
+  border: none;
+  color: var(--cream);
+  padding: 4px;
+  cursor: pointer;
+}
+
+@media (max-width: 768px) {
+  .pwa-notification {
+    bottom: calc(
+      var(--bottom-nav-height) +
+      env(safe-area-inset-bottom) +
+      12px
+    );
+
+    right: 16px;
+    left: 16px;
+    width: auto;
+    padding: 16px;
+  }
+}
+
+/* Installed application behaviour */
+
+@media (display-mode: standalone) {
+  .mobile-header {
+    padding-top: env(safe-area-inset-top);
+  }
+
+  body {
+    overscroll-behavior-y: none;
+  }
+}

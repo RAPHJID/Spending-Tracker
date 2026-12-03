@@ -1,0 +1,23 @@
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 192 192"
+>
+  <rect
+    width="192"
+    height="192"
+    rx="38"
+    fill="#392C25"
+  />
+
+  <path
+    d="M43 136 V56 H61 L96 101 L131 56 H149 V136 H129 V87 L96 128 L63 87 V136 Z"
+    fill="#F4EFE5"
+  />
+
+  <circle
+    cx="153"
+    cy="145"
+    r="10"
+    fill="#C7F464"
+  />
+</svg>

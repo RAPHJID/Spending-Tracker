@@ -6,14 +6,15 @@ import {
 } from "react-router-dom";
 
 import Layout from "./components/Layout";
+import PWAUpdate from "./components/PWAUpdate";
 
 import Dashboard from "./pages/Dashboard";
 import Payday from "./pages/Payday";
 import Envelopes from "./pages/Envelopes";
 import Calendar from "./pages/Calendar";
 import Transactions from "./pages/Transactions";
-import Settings from "./pages/Settings";
 import RecordExpense from "./pages/RecordExpense";
+import Settings from "./pages/Settings";
 
 function App() {
   return (
@@ -61,6 +62,8 @@ function App() {
           />
         </Route>
       </Routes>
+
+      <PWAUpdate />
     </HashRouter>
   );
 }
