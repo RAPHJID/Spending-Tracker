@@ -42,7 +42,11 @@ const envelopeIcons = {
   obligation: ReceiptText,
 };
 
-function ExpenseForm({ summary, original }) {
+function ExpenseForm({
+  summary,
+  original,
+  initialDate,
+}) {
   const navigate = useNavigate();
 
   const isEditing = Boolean(original);
@@ -61,9 +65,9 @@ function ExpenseForm({ summary, original }) {
     original?.description ?? ""
   );
 
-  const [date, setDate] = useState(
-    original?.date ?? getToday()
-  );
+ const [date, setDate] = useState(
+  original?.date ?? initialDate ?? getToday()
+);
 
   const [confirmed, setConfirmed] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -418,6 +422,7 @@ function RecordExpense() {
   const [searchParams] = useSearchParams();
 
   const editId = searchParams.get("edit");
+  const requestedDate = searchParams.get("date");
   const isEditing = editId !== null;
 
   const summary = useLiveQuery(
@@ -525,10 +530,18 @@ function RecordExpense() {
       </header>
 
       <ExpenseForm
-        key={editId ?? "new"}
-        summary={summary}
-        original={original}
-      />
+  key={editId ?? requestedDate ?? "new"}
+  summary={summary}
+  original={original}
+  initialDate={
+    requestedDate &&
+    requestedDate >= summary.cycle.startDate &&
+    requestedDate <= summary.cycle.endDate &&
+    requestedDate <= getToday()
+      ? requestedDate
+      : getToday()
+  }
+/>
     </>
   );
 }

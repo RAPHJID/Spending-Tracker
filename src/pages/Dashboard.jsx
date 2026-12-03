@@ -1,5 +1,8 @@
 import { Link } from "react-router-dom";
 import { useLiveQuery } from "dexie-react-hooks";
+import {
+  getStreakStats,
+} from "../services/calendarService";
 
 import {
   Wallet,
@@ -13,6 +16,7 @@ import {
   Banknote,
   Shield,
   AlertTriangle,
+  Flame,
 } from "lucide-react";
 
 import {
@@ -66,10 +70,13 @@ function Dashboard() {
       summary.cycle.id
     );
 
-    return {
-      summary,
-      recentTransactions: transactions.slice(0, 5),
-    };
+    const streaks = await getStreakStats();
+
+return {
+  summary,
+  streaks,
+  recentTransactions: transactions.slice(0, 5),
+};
   }, []);
 
   if (data === undefined) {
@@ -120,7 +127,11 @@ function Dashboard() {
     );
   }
 
-  const { summary, recentTransactions } = data;
+const {
+  summary,
+  recentTransactions,
+  streaks,
+} = data;
 
   const overspentEnvelopes = summary.envelopes.filter(
     (envelope) => envelope.balance < 0
@@ -301,7 +312,40 @@ function Dashboard() {
         </div>
       )}
 
+<section className="card dashboard-streak-banner">
+  <div className="dashboard-streak-icon">
+    <Flame size={28} />
+  </div>
+
+  <div className="dashboard-streak-info">
+    <p className="card-label">
+      Accountability streak
+    </p>
+
+    <h2>
+      {streaks.currentStreak} days
+    </h2>
+
+    <p>
+      {streaks.todayConfirmed
+        ? "Today's financial records are confirmed."
+        : "Your daily check-in is still pending."}
+    </p>
+  </div>
+
+  <Link
+    to="/calendar"
+    className="btn btn-outline"
+  >
+    {streaks.todayConfirmed
+      ? "View calendar"
+      : "Check in"}
+
+    <ArrowRight size={16} />
+  </Link>
+</section>
       <div className="dashboard-bottom-grid">
+        
         <div className="dashboard-column">
           <section className="card">
             <h2 className="section-title">
